@@ -7,7 +7,7 @@
     xmlns:core="sap.ui.core"
    xmlns:u="sap.ui.unified"
     xmlns:upload="sap.m.upload">
-
+<App id="app">
     <Page id="page" title="BOM Request Upload">
        <content>
               <f:SimpleForm
@@ -68,8 +68,8 @@
     sameFilenameAllowed="true"
     fileType="xlsx,xls"
     style="Emphasized"
-    change=".onBomFileAdded"/>
-    <Button  enabled="{localModel>/savebutton}"  
+    change=".onBomFileAdded" enabled="{localModel>/savebutton}"  />
+    <Button  
         icon="sap-icon://excel-attachment"
         press=".onDownloadBomExcel"/>
 
@@ -147,10 +147,9 @@
     icon="sap-icon://upload"
     fileType="xlsx,xls"
     style="Emphasized"
-    change=".onRoutingFileAdded"/>
+    change=".onRoutingFileAdded"  enabled="{localModel>/savebutton}"  />
     <Button 
-        icon="sap-icon://excel-attachment"
-        enabled="{localModel>/savebutton}"  
+        icon="sap-icon://excel-attachment"   
         press=".onDownloadRoutingExcel"/>
 </Toolbar>
  <t:Table
@@ -341,4 +340,5 @@
     </OverflowToolbar>
 </footer>
     </Page>
+    </App>
 </mvc:View>

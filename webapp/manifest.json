@@ -105,7 +105,7 @@
       }
     },
     "rootView": {
-      "viewName": "zppbomupload.view.App",
+      "viewName": "zppbomupload.view.Main",
       "type": "XML",
       "id": "App",
       "async": true
