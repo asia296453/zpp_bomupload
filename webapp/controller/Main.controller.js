@@ -548,6 +548,10 @@ sap.ui.define([
                 var oExcelModel = this.getView().getModel("excel");
                 var oarrBom = [];
                 aData.forEach(function (oRow) {
+                    if(oRow["Comp qty"] !== "" && oRow["Comp qty"] !== null 
+                        && oRow["Comp qty"].indexOf(",") !== -1){
+                        oRow["Comp qty"] = oRow["Comp qty"].toString().replaceAll(",","");
+                    }
                     oarrBom.push({
                         Matnr: oRow.Material,
                         Werks: oRow.Plant,
@@ -992,6 +996,14 @@ onBomFileAdded: function (oEvent) {
                     
                     var oarrBom = [];
                 aExcelData.forEach(function (oRow) {
+                    if (oRow["Comp qty"] !== "" && oRow["Comp qty"] !== null
+                        && oRow["Comp qty"].indexOf(",") !== -1) {
+                        oRow["Comp qty"] = oRow["Comp qty"].toString().replaceAll(",", "");
+                    }
+                    if (oRow["Comp unit"] !== "" && oRow["Comp unit"] !== null
+                        && oRow["Comp unit"].indexOf(",") !== -1) {
+                        oRow["Comp unit"] = oRow["Comp unit"].toString().replaceAll(",", "");
+                    }
                     oarrBom.push({
                         Matnr: oRow.Material,
                         Werks: oRow.Plant,
