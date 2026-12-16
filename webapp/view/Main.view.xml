@@ -74,8 +74,14 @@
         press=".onDownloadBomExcel"/>
 
 </Toolbar>
-   
-    <t:Table id="bomTable" rows="{excel>/bomData}"  visibleRowCount="10" selectionMode="None" enableColumnReordering="true">
+   <t:Table
+    id="bomTable"
+    xmlns:table="sap.ui.table"
+    rows="{excel>/bomData}"
+    visibleRowCount="10"
+    selectionMode="None">
+</t:Table>
+    <!-- <t:Table id="bomTable" rows="{excel>/bomData}"  visibleRowCount="10" selectionMode="None" enableColumnReordering="true">
     <t:columns>
         <t:Column width="10rem">
             <Label text="Material"/>
@@ -126,7 +132,7 @@
             <t:template> <ObjectStatus  text="{excel>Status}"  state="{excel>State}"/> </t:template>
         </t:Column>
     </t:columns>
-</t:Table>
+</t:Table> -->
              </VBox>
          </IconTabFilter>
         <IconTabFilter key="Routing" text="Routing Upload"  visible="{localModel>/showRouting}">
@@ -152,7 +158,14 @@
         icon="sap-icon://excel-attachment"   
         press=".onDownloadRoutingExcel"/>
 </Toolbar>
- <t:Table
+<t:Table
+    id="routingTable"
+    xmlns:table="sap.ui.table"
+    rows="{excel>/routingData}"
+    visibleRowCount="10"
+    selectionMode="None">
+</t:Table>
+ <!-- <t:Table
     id="routingTable"
     rows="{excel>/routingData}"
     visibleRowCount="10"
@@ -222,7 +235,7 @@
                 <ObjectStatus text="{excel>Status}" state="{excel>State}"/>  </t:template>
         </t:Column>
     </t:columns>
-</t:Table>
+</t:Table> -->
                 </VBox>
         </IconTabFilter>
 

@@ -81,7 +81,7 @@ sap.ui.define([
             // });
             // //end
 
-
+            this.setUIModel();
             if (this.getOwnerComponent().getComponentData() !== undefined &&
                 this.getOwnerComponent().getComponentData().startupParameters.Bomreq !== undefined) {
                 sBomreq = this.getOwnerComponent().getComponentData().startupParameters.Bomreq[0];
@@ -282,81 +282,157 @@ sap.ui.define([
                     oLocalModel.setProperty("/showRouting", true);
                     break;
             }
-        },
-        onDownloadBomTemplate: function () {
-            var aData = [
-                {
-				"Material" :"",
-                    "Plant" :"",
-                    "Alternative" :"",
-                    "Base qty" :"",
-                    "Base unit" :"",
-                    "Alt Text" :"",
-                    "BOM Text" :"",
-                    "Item" :"",
-                    "Component" :"",
-                    "Comp qty" :"",
-                    "Comp unit" :""
-				}
-            ];
+            var aInitialFilters = [];
+            aInitialFilters.push(new sap.ui.model.Filter("Reqtyp", sap.ui.model.FilterOperator.EQ, sReqType));
+            this.onReadOData("/FIELDSSet", aInitialFilters).then((oresponse3) => {
+                var orouting = [];
+                var oitem = [];  
 
-            var aColumns = [
-                {
-                    label: "Material",
-                    property: "Material",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Plant",
-                    property: "Plant",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Alternative",
-                    property: "Alternative",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Base qty",
-                    property: "Base qty",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Base unit",
-                    property: "Base unit",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Alt Text",
-                    property: "Alt Text",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "BOM Text",
-                    property: "BOM Text",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Item",
-                    property: "Item",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Component",
-                    property: "Component",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Comp qty",
-                    property: "Comp qty",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Comp unit",
-                    property: "Comp unit",
+                var aColumns = oresponse3.results;
+                aColumns.forEach(r=>{
+                    r.Fname = r.Fname.charAt(0).toUpperCase() + r.Fname.slice(1).toLowerCase();
+                })
+                
+                // this.createColumns(aColumns, "bomTable");
+                // this.createColumns(aColumns, "routingTable");
+
+                var sval1= {};
+                var sval2= {};
+                var oval1= [];
+                var oval2= [];
+
+                oresponse3.results.forEach(r => {
+                    if (r.Catlog === "I"){
+                        r.Fname = this.capitalizeFirstLetter(r.Fname);
+                        oitem.push(r);
+                        sval1[r.Fname]="";
+                    }
+                    if(r.Catlog === "R"){
+                        r.Fname = this.capitalizeFirstLetter(r.Fname);
+                        orouting.push(r);
+                        sval2[r.Fname]="";
+                    }
+                });
+                oval1.push(sval1);
+                oval2.push(sval2);
+
+                this.getView().getModel("fields").setProperty("/items", oitem);
+                this.getView().getModel("fields").setProperty("/routing", orouting);
+
+                this.getView().getModel("excel").setProperty("/bomData", oval1);
+                this.getView().getModel("excel").setProperty("/routingData", oval2);
+                
+                this.createColumns(oitem, "bomTable");
+                this.createColumns(orouting, "routingTable");
+                // this.loadDynamicColumns();
+            });
+        },
+        
+        capitalizeFirstLetter: function (str) {
+            if (!str) return str;
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        },
+        getaData :function(ovalue){
+            var aData=[];
+            var svalue = {};
+            for(var i = 0 ;i<ovalue.length ; i++){
+                svalue[ovalue[i].Ftext] = "";
+            }
+            aData.push(svalue);
+            return aData;
+        },
+
+        getaColumns: function (ovalue) {
+            var aColumns = [];
+            var svalue = {};
+            for (var i = 0; i < ovalue.length; i++) {
+                var svalue = {
+                    label: ovalue[i].Ftext,
+                    property: ovalue[i].Fname,
                     type: exportLibrary.EdmType.String
                 }
-            ];
+                aColumns.push(svalue);
+            }
+            return aColumns;
+        },
+        onDownloadBomTemplate: function () {
+            var ovalue= this.getView().getModel("fields").getProperty("/items");
+            var aData = this.getaData(ovalue);
+            var aColumns = this.getaColumns(ovalue);
+            
+            // var aData = [
+            //     {
+			// 	"Material" :"",
+            //         "Plant" :"",
+            //         "Alternative" :"",
+            //         "Base qty" :"",
+            //         "Base unit" :"",
+            //         "Alt Text" :"",
+            //         "BOM Text" :"",
+            //         "Item" :"",
+            //         "Component" :"",
+            //         "Comp qty" :"",
+            //         "Comp unit" :""
+			// 	}
+            // ];
+
+            // var aColumns = [
+            //     {
+            //         label: "Material",
+            //         property: "Material",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Plant",
+            //         property: "Plant",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Alternative",
+            //         property: "Alternative",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Base qty",
+            //         property: "Base qty",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Base unit",
+            //         property: "Base unit",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Alt Text",
+            //         property: "Alt Text",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "BOM Text",
+            //         property: "BOM Text",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Item",
+            //         property: "Item",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Component",
+            //         property: "Component",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Comp qty",
+            //         property: "Comp qty",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Comp unit",
+            //         property: "Comp unit",
+            //         type: exportLibrary.EdmType.String
+            //     }
+            // ];
 
             var oSettings = {
                 workbook: {
@@ -374,136 +450,139 @@ sap.ui.define([
         },
 
         onDownloadRoutingTemplate: function () {
-
+            var ovalue= this.getView().getModel("fields").getProperty("/routing");
+            var aData = this.getaData(ovalue);
+            var aColumns = this.getaColumns(ovalue);
+            
             // Sample data
-            var aData = [
-                {
-                    "Material": "",
-                    "Plant": "",
-                    "Task Description": "",
-                    "Usage": "",
-                    "Status": "",
-                    "Lot From": "",
-                    "Lot To": "",
-                    "Operation No": "",
-                    "Work Center": "",
-                    "Control Key": "",
-                    "Description": "",
-                    "Base qty": "",
-                    "Variable Labour": "",
-                    "Variable Labour Unit": "",
-                    "Variable Machinery": "",
-                    "Variable Machinery Unit": "",
-                    "Fixed Labour": "",
-                    "Fixed Labour Unit": "",
-                    "Fixed Machinery": "",
-                    "Fixed Machinery Unit": ""
-                }
-            ];
+            // var aData = [
+            //     {
+            //         "Material": "",
+            //         "Plant": "",
+            //         "Task Description": "",
+            //         "Usage": "",
+            //         "Status": "",
+            //         "Lot From": "",
+            //         "Lot To": "",
+            //         "Operation No": "",
+            //         "Work Center": "",
+            //         "Control Key": "",
+            //         "Description": "",
+            //         "Base qty": "",
+            //         "Variable Labour": "",
+            //         "Variable Labour Unit": "",
+            //         "Variable Machinery": "",
+            //         "Variable Machinery Unit": "",
+            //         "Fixed Labour": "",
+            //         "Fixed Labour Unit": "",
+            //         "Fixed Machinery": "",
+            //         "Fixed Machinery Unit": ""
+            //     }
+            // ];
 
-            // Excel column definitions
-            var aColumns = [
-                {
-                    label: "Material",
-                    property: "Material",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Plant",
-                    property: "Plant",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Task Description",
-                    property: "Task Description",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Usage",
-                    property: "Usage",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Status",
-                    property: "Status",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Lot From",
-                    property: "Lot From",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Lot To",
-                    property: "Lot To",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Operation No",
-                    property: "Operation No",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Work Center",
-                    property: "Work Center",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Control Key",
-                    property: "Control Key",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Description",
-                    property: "Description",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Base qty",
-                    property: "Base qty",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Variable Labour",
-                    property: "Variable Labour",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Variable Labour Unit",
-                    property: "Variable Labour Unit",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Variable Machinery",
-                    property: "Variable Machinery",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Variable Machinery Unit",
-                    property: "Variable Machinery Unit",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Fixed Labour",
-                    property: "Fixed Labour",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Fixed Labour Unit",
-                    property: "Fixed Labour Unit",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Fixed Machinery",
-                    property: "Fixed Machinery",
-                    type: exportLibrary.EdmType.String
-                },
-                {
-                    label: "Fixed Machinery Unit",
-                    property: "Fixed Machinery Unit",
-                    type: exportLibrary.EdmType.String
-                }
-            ];
+            // // Excel column definitions
+            // var aColumns = [
+            //     {
+            //         label: "Material",
+            //         property: "Material",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Plant",
+            //         property: "Plant",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Task Description",
+            //         property: "Task Description",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Usage",
+            //         property: "Usage",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Status",
+            //         property: "Status",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Lot From",
+            //         property: "Lot From",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Lot To",
+            //         property: "Lot To",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Operation No",
+            //         property: "Operation No",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Work Center",
+            //         property: "Work Center",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Control Key",
+            //         property: "Control Key",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Description",
+            //         property: "Description",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Base qty",
+            //         property: "Base qty",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Variable Labour",
+            //         property: "Variable Labour",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Variable Labour Unit",
+            //         property: "Variable Labour Unit",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Variable Machinery",
+            //         property: "Variable Machinery",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Variable Machinery Unit",
+            //         property: "Variable Machinery Unit",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Fixed Labour",
+            //         property: "Fixed Labour",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Fixed Labour Unit",
+            //         property: "Fixed Labour Unit",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Fixed Machinery",
+            //         property: "Fixed Machinery",
+            //         type: exportLibrary.EdmType.String
+            //     },
+            //     {
+            //         label: "Fixed Machinery Unit",
+            //         property: "Fixed Machinery Unit",
+            //         type: exportLibrary.EdmType.String
+            //     }
+            // ];
 
             // Spreadsheet configuration
             var oSettings = {
@@ -680,6 +759,41 @@ sap.ui.define([
             }
             var aBomData = oExcelModel.getProperty("/bomData") || [];
             var aRoutingData = oExcelModel.getProperty("/routingData") || [];
+
+            if (aRoutingData.length === 1) {
+                var svls = aRoutingData[0];
+                var svlskeyrow = Object.keys(svls);
+                var svlsvaluerow = Object.values(svls);
+                var svariable ={};
+                var ovariable = [];
+                for (var b = 0; b < svlskeyrow.length; b++) {
+                    if (svlsvaluerow[b] === "") {
+                        var sinitialvalue = this.getInitialvalue(svlskeyrow[b], "routing");
+                        svlsvaluerow[b] = sinitialvalue;
+                        svariable[svlskeyrow[b]]=svlsvaluerow[b];
+                    }
+                }
+                ovariable.push(svariable);
+                aRoutingData = ovariable;
+            }
+
+            if (aBomData.length === 1) {
+                var svls = aBomData[0];
+                var svlskeyrow = Object.keys(svls);
+                var svlsvaluerow = Object.values(svls);
+                var svariable ={};
+                var ovariable = [];
+                for (var b1 = 0; b1 < svlskeyrow.length; b1++) {
+                    if (svlsvaluerow[b1] === "") {
+                        var sinitialvalue = this.getInitialvalue(svlskeyrow[b1], "item");
+                        svlsvaluerow[b1] = sinitialvalue;
+                        svariable[svlskeyrow[b1]]=svlsvaluerow[b1];
+                    }
+                }
+                ovariable.push(svariable);
+                aBomData = ovariable;
+            }
+
             var oPayload = {
                 Werks: oLocalModel.getProperty("/Plant"),
                 Reqtyp: oLocalModel.getProperty("/ReqType"),
@@ -734,7 +848,7 @@ sap.ui.define([
             oModel.create("/BOMREQSet", oPayload, {
                 success: function (oData, res) {
                     sap.ui.core.BusyIndicator.hide();
-                    debugger;
+                    
                     if (res.headers["sap-message"] !== undefined &&
                         JSON.parse(res.headers["sap-message"]).message !== ""
                         && JSON.parse(res.headers["sap-message"]).message.indexOf("Created") === -1) {
@@ -751,7 +865,9 @@ sap.ui.define([
                 }.bind(this),
                 error: function (oError) {
                     sap.ui.core.BusyIndicator.hide();
-                    MessageBox.error("Error while Saving Request");
+                    // MessageBox.error("Error while Saving Request");
+                    var oMsg = JSON.parse(oError.responseText);
+                    MessageBox.error(oMsg.error.message.value);
                 }
             });
         },
@@ -876,33 +992,69 @@ onRoutingFileAdded: function (oEvent) {
                             }
                         );
 
-                    console.log("Excel Data:", aExcelData);
+                    // console.log("Excel Data:", aExcelData);
                     
                     var oarrBom = [];
-                aExcelData.forEach(function (oRow) {
-                    oarrBom.push({
-                        Matnr: oRow.Material.trim(),
-                        Werks: oRow.Plant,
-                        Vornr: oRow["Operation No"],
-                        Plantext: oRow["Task Description"],
-                        Plnverwe: oRow.Usage,
-                        Plnst: oRow.Status,
-                        Losvn: oRow["Lot From"].trim(),
-                        Losbs: oRow["Lot To"].trim(),
-                        Arbpl: oRow["Work Center"],
-                        Steus: oRow["Control Key"],
-                        Ltxa1: oRow.Description,
-                        Bmsch: oRow["Base qty"].trim(),
-                        Act1: oRow["Variable Labour"],
-                        Actunt1: oRow["Variable Labour Unit"],
-                        Act2: oRow["Variable Machinery"],
-                        Actunt2: oRow["Variable Machinery Unit"],
-                        Act3: oRow["Fixed Labour"],
-                        Actunt3: oRow["Fixed Labour Unit"],
-                        Act4: oRow["Fixed Machinery"],
-                        Actunt4: oRow["Fixed Machinery Unit"]
-                    });
-                });
+                    
+                    var omodel = this.getView().getModel("fields").getProperty("/routing");                    
+                    var oarrBom = [];
+                    for(var a = 0 ;a <aExcelData.length;a++){
+                        var svalue ={};
+                        var oRow = aExcelData[a];
+                        var keyrow = Object.keys(oRow);
+                        var valuerow = Object.values(oRow);
+
+                        for(var b=0;b<keyrow.length;b++) {
+                            if (valuerow[b] !== "" && valuerow[b] !== null
+                                && valuerow[b].indexOf(",") !== -1) {
+                                valuerow[b] = valuerow[b].toString().replaceAll(",", "");
+                            }
+                            
+                            var aFiltered = omodel.filter(oItem =>
+                                oItem.Ftext === keyrow[b]
+                            );
+                            if(aFiltered.length > 0 ){
+                                var scol = aFiltered[0].Fname.charAt(0).toUpperCase() + aFiltered[0].Fname.slice(1).toLowerCase();
+                                svalue[scol] = valuerow[b];
+
+                                if(svalue[scol] === ""){
+                                        var sinitialvalue = this.getInitialvalue(scol,"routing");
+                                        svalue[scol] = sinitialvalue;
+                                }
+
+                                if(svalue[scol] === 'X'){
+                                    svalue[scol] = true;
+                                }
+
+                            }
+                        }
+                        oarrBom.push(svalue);
+                        
+                    }    
+                // aExcelData.forEach(function (oRow) {
+                //     oarrBom.push({
+                //         Matnr: oRow.Material.trim(),
+                //         Werks: oRow.Plant,
+                //         Vornr: oRow["Operation No"],
+                //         Plantext: oRow["Task Description"],
+                //         Plnverwe: oRow.Usage,
+                //         Plnst: oRow.Status,
+                //         Losvn: oRow["Lot From"].trim(),
+                //         Losbs: oRow["Lot To"].trim(),
+                //         Arbpl: oRow["Work Center"],
+                //         Steus: oRow["Control Key"],
+                //         Ltxa1: oRow.Description,
+                //         Bmsch: oRow["Base qty"].trim(),
+                //         Act1: oRow["Variable Labour"],
+                //         Actunt1: oRow["Variable Labour Unit"],
+                //         Act2: oRow["Variable Machinery"],
+                //         Actunt2: oRow["Variable Machinery Unit"],
+                //         Act3: oRow["Fixed Labour"],
+                //         Actunt3: oRow["Fixed Labour Unit"],
+                //         Act4: oRow["Fixed Machinery"],
+                //         Actunt4: oRow["Fixed Machinery Unit"]
+                //     });
+                // });
                     this.getView()
                         .getModel("excel")
                         .setProperty(
@@ -992,32 +1144,63 @@ onBomFileAdded: function (oEvent) {
                             }
                         );
 
-                    console.log("Excel Data:", aExcelData);
                     
+                    var omodel = this.getView().getModel("fields").getProperty("/items");                    
                     var oarrBom = [];
-                aExcelData.forEach(function (oRow) {
-                    if (oRow["Comp qty"] !== "" && oRow["Comp qty"] !== null
-                        && oRow["Comp qty"].indexOf(",") !== -1) {
-                        oRow["Comp qty"] = oRow["Comp qty"].toString().replaceAll(",", "");
+                    for(var a = 0 ;a <aExcelData.length;a++){
+                        var svalue ={};
+                        var oRow = aExcelData[a];
+                        var keyrow = Object.keys(oRow);
+                        var valuerow = Object.values(oRow);
+
+                        for(var b=0;b<keyrow.length;b++) {
+                            if (valuerow[b] !== "" && valuerow[b] !== null
+                                && valuerow[b].indexOf(",") !== -1) {
+                                valuerow[b] = valuerow[b].toString().replaceAll(",", "");
+                            }
+
+                            var aFiltered = omodel.filter(oItem =>
+                                oItem.Ftext === keyrow[b]
+                            );
+                            if(aFiltered.length > 0 ){
+                                var scol = aFiltered[0].Fname.charAt(0).toUpperCase() + aFiltered[0].Fname.slice(1).toLowerCase();
+                                svalue[scol] = valuerow[b];
+
+                                if(svalue[scol] === ""){
+                                        var sinitialvalue = this.getInitialvalue(scol,"item");
+                                        svalue[scol] = sinitialvalue;
+                                }
+                                if(svalue[scol] === 'X'){
+                                    svalue[scol] = true;
+                                }
+                            }
+                        }
+                        oarrBom.push(svalue);
+                        
                     }
-                    if (oRow["Comp unit"] !== "" && oRow["Comp unit"] !== null
-                        && oRow["Comp unit"].indexOf(",") !== -1) {
-                        oRow["Comp unit"] = oRow["Comp unit"].toString().replaceAll(",", "");
-                    }
-                    oarrBom.push({
-                        Matnr: oRow.Material,
-                        Werks: oRow.Plant,
-                        Item: oRow.Item,
-                        Stlal: oRow.Alternative,
-                        Basmn: oRow["Base qty"],
-                        Basme: oRow["Base unit"],
-                        Stktx: oRow["Alt Text"],
-                        Cstext: oRow["BOM Text"],
-                        Idnrk: oRow.Component,
-                        Kmpmg: oRow["Comp qty"],
-                        Kmpme: oRow["Comp unit"]
-                    });
-                });
+                // aExcelData.forEach(function (oRow) {
+                //     if (oRow["Comp qty"] !== "" && oRow["Comp qty"] !== null
+                //         && oRow["Comp qty"].indexOf(",") !== -1) {
+                //         oRow["Comp qty"] = oRow["Comp qty"].toString().replaceAll(",", "");
+                //     }
+                //     if (oRow["Comp unit"] !== "" && oRow["Comp unit"] !== null
+                //         && oRow["Comp unit"].indexOf(",") !== -1) {
+                //         oRow["Comp unit"] = oRow["Comp unit"].toString().replaceAll(",", "");
+                //     }
+                //     oarrBom.push({
+                //         Matnr: oRow.Material,
+                //         Werks: oRow.Plant,
+                //         Item: oRow.Item,
+                //         Stlal: oRow.Alternative,
+                //         Basmn: oRow["Base qty"],
+                //         Basme: oRow["Base unit"],
+                //         Stktx: oRow["Alt Text"],
+                //         Cstext: oRow["BOM Text"],
+                //         Idnrk: oRow.Component,
+                //         Kmpmg: oRow["Comp qty"],
+                //         Kmpme: oRow["Comp unit"]
+                //     });
+                // });
                     this.getView()
                         .getModel("excel")
                         .setProperty(
@@ -1064,8 +1247,102 @@ onBomFileAdded: function (oEvent) {
 
 },
 
+createColumns: function (aColumns,stablename) {
 
+    var oTable = this.byId(stablename);
 
+    oTable.destroyColumns();
+
+    aColumns.forEach(function (oItem) {
+
+        oTable.addColumn(
+            new sap.ui.table.Column({
+
+                label: new sap.m.Label({
+                    text: oItem.Ftext
+                }),
+
+                template: new sap.m.Text({
+                    text: "{excel>" + oItem.Fname + "}"
+                }),
+
+                width: "150px",
+                sortProperty: oItem.Fname,
+                filterProperty: oItem.Fname
+
+            })
+        );
+
+    });
+
+},
+
+        setUIModel: function (stype) {
+            var sServiceURL = "/sap/opu/odata/sap/ZPP_BOM_REQUEST_SRV/";
+            var oModel = new sap.ui.model.odata.v2.ODataModel(sServiceURL);
+            var oDate = new Date(9999, 11, 31);
+            oModel.attachMetadataLoaded(null, function () {
+                var oMetadata = oModel.getServiceMetadata().dataServices.schema[0].entityType;                
+                var oarr = [];
+                var oarr1 = [];
+                for (var i = 0; i < oMetadata.length; i++) {
+                    if (oMetadata[i].name === "BOMITEM") {
+                        var oFieldMetadata = {};
+                        oMetadata[i].property.forEach(r => {
+                            // Store metadata
+                            oFieldMetadata = {
+                                name: r.name,
+                                type: r.type,
+                                maxLength: parseInt(r.maxLength) || null
+                            };
+
+                            oarr.push(oFieldMetadata);
+                        })
+                        this.getOwnerComponent().getModel("metadata").setProperty("/item" , oarr);
+                    }
+                    if (oMetadata[i].name === "ROUTREQ") {
+                        var oFieldMetadata = {};
+                        oMetadata[i].property.forEach(r => {
+                            // Store metadata
+                            oFieldMetadata = {
+                                name :r.name,
+                                type: r.type,
+                                maxLength: parseInt(r.maxLength) || null
+                            };
+                             oarr1.push(oFieldMetadata);
+                        })
+                       
+                        this.getOwnerComponent().getModel("metadata").setProperty("/routing" , oarr1);
+                    }
+                }
+            }.bind(this), null);
+
+        },
+
+        getInitialvalue:function(sname,stype){
+            var svalue = "";
+            var omodel = this.getOwnerComponent().getModel("metadata").getData();
+            var omodeldata = omodel[stype];
+            
+            var aFiltered = omodeldata.filter(oItem =>
+                oItem.name === sname
+            );
+            if (aFiltered.length > 0) {
+                if (aFiltered[0].type === "Edm.String") {
+                    svalue = "";
+                }
+                else if (aFiltered[0].type === "Edm.Boolean") {
+                    svalue = false;
+                }
+                else if (aFiltered[0].type === "Edm.Decimal") {
+                    svalue = "0.00";
+                }
+                else if (aFiltered[0].type === "Edm.DateTime") {
+                    svalue = null;
+                }
+            }
+            return svalue;
+        }
     });
 
 });

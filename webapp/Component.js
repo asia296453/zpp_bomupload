@@ -22,6 +22,8 @@ sap.ui.define([
             // enable routing
             this.getRouter().initialize();
             this.setModel(new sap.ui.model.json.JSONModel,"BOMApproval");
+            this.setModel(new sap.ui.model.json.JSONModel(), "fields");
+            this.setModel(new sap.ui.model.json.JSONModel(), "metadata");
         }
     });
 });
